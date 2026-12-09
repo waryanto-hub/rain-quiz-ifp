@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#123c66">
-<title>RAIN QUIZ V07 | Listrik Statis Kelas IX</title>
+<title>RAIN QUIZ V10 | Listrik Statis Kelas IX</title>
 <style>
 :root{--navy:#123c66;--blue:#168bd2;--sky:#a9def7;--ink:#183650;--muted:#5d7488;--gold:#ffd34e;--green:#1d9b68;--red:#c84c59;--panel:#fff;--shadow:0 16px 40px #12436a24}
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;font-family:Inter,Arial,sans-serif;color:var(--ink)}
@@ -23,8 +23,8 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #092a49}button.light{
 .cloudshape:before{width:30%;height:125%;left:12%;top:-56%}.cloudshape:after{width:34%;height:145%;right:11%;top:-66%}
 .qmeta{font-size:clamp(9px,1vw,12px);font-weight:900;letter-spacing:1.2px;opacity:.83;margin-bottom:5px}
 .question{font-size:clamp(18px,2.45vw,34px);font-weight:950;line-height:1.14;text-wrap:balance;text-shadow:0 2px 2px #26374655;max-width:1000px}
-.answers{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:clamp(8px,2vw,25px);padding:1vh 1vw}
-.drop{--drop:#168bd2;position:relative;min-height:25vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:transform .16s;filter:drop-shadow(0 9px 5px #245c7950);outline:none}
+.answers{position:relative;isolation:isolate;overflow:hidden;flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:clamp(8px,2vw,25px);padding:1vh 1vw}
+.drop{--drop:#168bd2;position:relative;z-index:1;min-height:25vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;cursor:pointer;transition:transform .16s;filter:drop-shadow(0 9px 5px #245c7950);outline:none}
 .drop:before{content:"";position:absolute;width:min(16vw,176px);height:min(16vw,176px);background:var(--drop);border-radius:55% 55% 55% 8%;transform:rotate(135deg);z-index:0;transition:.16s}
 .drop>*{position:relative;z-index:1;color:white;text-shadow:0 2px 4px #0006}.letter{font-size:clamp(19px,2.1vw,29px);font-weight:1000}.answer{font-size:clamp(12px,1.55vw,21px);font-weight:900;text-align:center;max-width:95%;padding:0 7px;line-height:1.15}
 .drop.active{transform:scale(1.1);filter:drop-shadow(0 0 17px #fff) drop-shadow(0 9px 5px #245c7950)}.drop.active:before{outline:6px solid white;outline-offset:5px}
@@ -46,9 +46,14 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #092a49}button.light{
 #resultRows{line-height:1.9}.filelabel{display:inline-flex;align-items:center;gap:8px;padding:11px 15px;border-radius:14px;background:#eaf5fc;color:#123c66;font-weight:900;cursor:pointer}
 
 /* RAIN QUIZ 04: falling drops and feedback effects */
-@keyframes rainFall{0%{transform:translate3d(0,-13vh,0) rotate(0) scale(.94);opacity:0}8%{opacity:1}100%{transform:translate3d(var(--drift,0px),112vh,0) rotate(9deg) scale(1.04);opacity:1}}
+/* Rintik hujan latar di belakang opsi jawaban */
+.answers:before{content:"";position:absolute;inset:-35% -8%;z-index:0;pointer-events:none;opacity:0;transition:opacity .35s;background-image:repeating-linear-gradient(108deg,transparent 0 24px,#ffffff72 25px,#ffffff72 27px,transparent 28px 54px),repeating-linear-gradient(108deg,transparent 0 47px,#dff6ff9c 48px,#dff6ff9c 50px,transparent 51px 88px);background-size:92px 130px,137px 180px;animation:drizzleBackdrop 1.05s linear infinite}
+.answers.rain-active:before{opacity:.58}
+.answers.intro-hidden:before{opacity:0}
+@keyframes drizzleBackdrop{from{background-position:0 -130px,35px -180px}to{background-position:0 0,35px 0}}
+@keyframes rainFall{0%{transform:translate3d(var(--drift,0px),-12vh,0) rotate(-2deg) scale(.98);opacity:1}100%{transform:translate3d(var(--drift,0px),12vh,0) rotate(2deg) scale(1.02);opacity:1}}8%{opacity:1}100%{transform:translate3d(var(--drift,0px),112vh,0) rotate(9deg) scale(1.04);opacity:1}}
 @keyframes rainBob{0%,100%{margin-left:0}50%{margin-left:5px}}
-.drop.falling{animation:rainFall var(--fall-duration,14s) linear forwards}
+.drop.falling{animation:rainFall var(--fall-duration,14s) ease-in-out infinite alternate;will-change:transform;opacity:1}
 .drop.falling:before{animation:rainBob 2.8s ease-in-out infinite}
 .drop.popped{animation:dropPop .48s ease-out forwards!important;pointer-events:none}
 @keyframes dropPop{0%{transform:scale(1.08);opacity:1}35%{transform:scale(1.42);opacity:.95}100%{transform:scale(.12);opacity:0}}
@@ -68,13 +73,17 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 #092a49}button.light{
 
 @media(max-width:760px){.answers{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,1fr);gap:0}.drop{min-height:19vh}.drop:before{width:21vw;height:21vw}.cloudwrap{min-height:13vh;padding:1vh 4vw}.formgrid{grid-template-columns:1fr}.topbar{align-items:flex-start}.hud{max-width:57%}.bottom{flex-wrap:wrap}.brandmark{width:38px;height:38px}}
 @media(max-height:620px){#app{gap:.5vh;padding:8px 2vw}.cloudwrap{min-height:12vh;margin-top:0;padding:1vh 5vw}.answers{padding:0}.drop{min-height:20vh}.drop:before{width:min(15vw,150px);height:min(15vw,150px)}}
+
+/* Fase membaca soal: opsi disembunyikan sampai hitung mundur selesai */
+.answers.intro-hidden .drop{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+.intro-chip{background:#fff2c9!important;color:#76500a!important;font-weight:800}
 </style>
 </head>
 <body>
 <div id="app">
 <header class="topbar">
  <div class="brand"><div class="brandmark">🌧️</div><div><div class="brandname">RAIN QUIZ</div><div class="brandtag">PAKWAR GAME ZONE · TOUCHLESS LEARNING</div></div></div>
- <div class="hud"><span class="chip" id="status">Mode siap</span><span class="chip" id="teamChip">Individu</span><span class="chip" id="scoreChip">Skor: 0</span><span class="chip" id="timerChip">Waktu: 20</span></div>
+ <div class="hud"><span class="chip" id="status">Mode siap</span><span class="chip" id="teamChip">Individu</span><span class="chip" id="scoreChip">Skor: 0</span><span class="chip" id="timerChip">Waktu: 20</span><span class="chip intro-chip" id="introChip" style="display:none">Jawaban akan turun bersama rintik hujan 15 detik lagi</span></div>
 </header>
 <section class="cloudwrap"><div class="cloudshape"></div><div><div class="qmeta" id="qmeta">PERTANYAAN 1 / 5 · PENGETAHUAN UMUM</div><div class="question" id="question">Apa lambang negara Republik Indonesia?</div></div></section>
 <main class="answers" id="answers">
@@ -101,7 +110,7 @@ const DEFAULT_QUESTIONS=[
 {category:'Penerapan Listrik Statis',q:'Fungsi utama penangkal petir pada bangunan adalah …',a:['menyediakan jalur penghantar menuju tanah','menghentikan pembentukan awan badai','menolak semua muatan listrik dari gedung','mengubah energi petir menjadi cahaya'],c:0},
 {category:'Penerapan Listrik Statis',q:'Sebuah sisir plastik yang telah digosokkan ke rambut dapat menarik potongan kertas. Penjelasan paling tepat adalah …',a:['muatan sisir menyebabkan pemisahan muatan pada kertas','panas gesekan membuat kertas menjadi magnet','arus listrik mengalir dari sisir ke seluruh kertas','massa sisir bertambah sehingga menarik kertas'],c:0}
 ];
-let questions=loadQuestions(),index=0,score=0,mode='solo',fallDurationMs=14000,fallRaf=0,effectTimeout=null,teams=['Regu A','Regu B','Regu C','Regu D'],teamScores={},teamTurn=0,duration=20,timeLeft=20,timer=null,locked=false,landmarker=null,stream=null,raf=0,camOn=false,active=-1,hoverStart=0,gameStarted=false,results=[],lastDetectAt=0,smoothX=null,smoothY=null;
+let questions=loadQuestions(),index=0,score=0,mode='solo',fallDurationMs=14000,fallRaf=0,effectTimeout=null,teams=['Regu A','Regu B','Regu C','Regu D'],teamScores={},teamTurn=0,duration=20,timeLeft=20,timer=null,introTimer=null,introRemaining=15,introDuration=15,optionsVisible=false,locked=false,landmarker=null,stream=null,raf=0,camOn=false,active=-1,hoverStart=0,gameStarted=false,results=[],lastDetectAt=0,smoothX=null,smoothY=null;
 function cloneData(v){return JSON.parse(JSON.stringify(v))}
 function loadQuestions(){try{let v=JSON.parse(localStorage.getItem('rainQuizQuestions'));if(Array.isArray(v)&&v.length)return v}catch(e){}return cloneData(DEFAULT_QUESTIONS)}
 function persistQuestions(){try{localStorage.setItem('rainQuizQuestions',JSON.stringify(questions));return true}catch(e){return false}}
@@ -111,11 +120,33 @@ function resetHover(){drops.forEach(d=>d.classList.remove('active'));active=-1;h
 
 function stopFalling(){cancelAnimationFrame(fallRaf);fallRaf=0;drops.forEach(d=>{d.classList.remove('falling','popped');d.style.animation='none';d.style.transform='';d.style.opacity='';});drops.forEach(d=>{void d.offsetWidth;});drops.forEach(d=>{d.style.animation='';});}
 function startFalling(){
- stopFalling();const started=performance.now();
+ stopFalling();$('answers').classList.remove('intro-hidden');$('answers').classList.add('rain-active');optionsVisible=true;
+ const started=performance.now();
  drops.forEach((d,i)=>{d.classList.add('falling');d.style.setProperty('--fall-duration',(fallDurationMs/1000)+'s');d.style.setProperty('--drift',((i%2?1:-1)*(8+i*3))+'px');});
- const tick=now=>{if(!gameStarted||locked)return;const pct=Math.min(1,(now-started)/fallDurationMs);$('timebar').style.width=(100-pct*100)+'%';if(pct>=1){missedByRain();return;}fallRaf=requestAnimationFrame(tick);};
+ const tick=now=>{if(!gameStarted||locked||!optionsVisible)return;const cycle=((now-started)%fallDurationMs)/fallDurationMs;$('timebar').style.width=(duration>0?Math.max(0,timeLeft/duration*100):100)+'%';fallRaf=requestAnimationFrame(tick);};
  fallRaf=requestAnimationFrame(tick);
 }
+function clearIntro(){clearInterval(introTimer);introTimer=null;}
+function startQuestionIntro(){
+ clearIntro();clearInterval(timer);stopFalling();$('answers').classList.remove('rain-active');optionsVisible=false;introRemaining=introDuration;
+ $('answers').classList.add('intro-hidden');$('introChip').style.display='inline-flex';
+ $('introChip').textContent=`Jawaban akan turun bersama rintik hujan ${introRemaining} detik lagi`;$('timerChip').textContent=`Persiapan: ${introRemaining} dtk`;
+ $('timebar').style.width='100%';$('hint').textContent='Amati dan pahami pertanyaan sebelum rintik jawaban turun';
+ introTimer=setInterval(()=>{
+  if(!gameStarted){clearIntro();return;}
+  introRemaining=Math.max(0,introRemaining-1);
+  $('introChip').textContent=`Jawaban akan turun bersama rintik hujan ${introRemaining} detik lagi`;
+  $('timerChip').textContent=`Persiapan: ${introRemaining} dtk`;
+  $('timebar').style.width=(introRemaining/introDuration*100)+'%';
+  if(introRemaining<=0){
+   clearIntro();$('introChip').style.display='none';$('hint').textContent='Arahkan telunjuk atau gunakan mouse untuk memilih jawaban';
+   $('timerChip').textContent=duration?`Waktu: ${duration}`:'Waktu: ∞';
+   fallDurationMs=duration>0?duration*1000:12000;
+   startTimer();startFalling();
+  }
+ },1000);
+}
+
 function clearEffects(){if(effectTimeout)clearTimeout(effectTimeout);$('effectLayer').innerHTML='';}
 function lightningEffect(label='SOAL TERLEWAT!'){
  clearEffects();$('effectLayer').innerHTML=`<div class="lightning-flash"></div><div class="lightning-bolt"><svg viewBox="0 0 180 420"><path d="M104 0 24 220h57L53 420 158 160h-63z"/></svg></div><div class="lightning-label">⚡ ${esc(label)} ⚡</div>`;
@@ -129,49 +160,40 @@ function rainbowBurst(target){
  effectTimeout=setTimeout(clearEffects,1150);
 }
 function missedByRain(){
- if(locked||!gameStarted)return;locked=true;cancelAnimationFrame(fallRaf);clearInterval(timer);resetHover();
+ if(locked||!gameStarted||!optionsVisible)return;locked=true;clearIntro();cancelAnimationFrame(fallRaf);clearInterval(timer);stopFalling();$('answers').classList.remove('rain-active');resetHover();
  results.push({question:questions[index].q,team:mode==='team'?teams[teamTurn]:'Individu',choice:'Tidak menjawab',correct:questions[index].a[questions[index].c],isCorrect:false});
  lightningEffect('SOAL TERLEWAT!');updateHUD();setTimeout(advanceAfterAnswer,1250);
 }
-function advanceAfterAnswer(){if(mode==='team')teamTurn=(teamTurn+1)%teams.length;if(index<questions.length-1){index++;drawQuestion();startTimer();startFalling()}else finishGame()}
+function advanceAfterAnswer(){if(mode==='team')teamTurn=(teamTurn+1)%teams.length;if(index<questions.length-1){index++;drawQuestion();startQuestionIntro()}else finishGame()}
 function updateHUD(){ $('scoreChip').textContent=mode==='team'?`Skor ${teams[teamTurn]}: ${teamScores[teams[teamTurn]]||0}`:`Skor: ${score}`;$('teamChip').textContent=mode==='team'?`Giliran: ${teams[teamTurn]}`:'Mode individu';$('timerChip').textContent=duration?`Waktu: ${timeLeft}`:'Waktu: ∞'}
 function beginGame(){
- // Reset seluruh status permainan sebelum memulai sesi baru.
- clearInterval(timer);
- cancelAnimationFrame(fallRaf);
- clearEffects();
- stopFalling();
- index=0;
- score=0;
- teamTurn=0;
- teamScores={};
- results=[];
- locked=false;
- gameStarted=true;
- fallDurationMs=duration>0?duration*1000:14000;
- // Mode mouse/sentuh tidak bergantung pada kamera.
- if(!stream) camOn=false;
- $('overlay').style.display='none';
- $('toast').style.display='none';
- $('cursor').style.display=camOn?'block':'none';
- $('dwell').style.display='none';
+ clearInterval(timer);clearIntro();cancelAnimationFrame(fallRaf);clearEffects();stopFalling();
+ index=0;score=0;teamTurn=0;teamScores={};results=[];locked=false;gameStarted=true;
+ fallDurationMs=duration>0?duration*1000:12000;
+ if(!stream)camOn=false;
+ $('overlay').style.display='none';$('toast').style.display='none';
+ $('cursor').style.display=camOn?'block':'none';$('dwell').style.display='none';
  status(camOn?'Kamera aktif':'Mode sentuh/mouse');
- drawQuestion();
- startTimer();
- startFalling();
+ drawQuestion();startQuestionIntro();
 }
-function drawQuestion(){let q=questions[index];$('qmeta').textContent=`PERTANYAAN ${index+1} / ${questions.length} · ${q.category.toUpperCase()}`;$('question').textContent=q.q;drops.forEach((d,i)=>{d.className='drop';d.style.setProperty('--drop',colors[i]);d.querySelector('.letter').textContent='ABCD'[i];d.querySelector('.answer').textContent=q.a[i]});$('qcounter').textContent=`Soal ${index+1} dari ${questions.length}`;timeLeft=duration;$('timebar').style.width='100%';locked=false;resetHover();updateHUD()}
-function startTimer(){clearInterval(timer);if(!duration)return;timer=setInterval(()=>{if(locked)return;timeLeft=Math.max(0,timeLeft-1);$('timerChip').textContent=`Waktu: ${timeLeft}`;if(timeLeft===0)missedByRain()},1000)}
+function drawQuestion(){
+ let q=questions[index];$('qmeta').textContent=`PERTANYAAN ${index+1} / ${questions.length} · ${q.category.toUpperCase()}`;
+ $('question').textContent=q.q;
+ drops.forEach((d,i)=>{d.className='drop';d.style.setProperty('--drop',colors[i]);d.querySelector('.letter').textContent='ABCD'[i];d.querySelector('.answer').textContent=q.a[i]});
+ $('qcounter').textContent=`Soal ${index+1} dari ${questions.length}`;
+ timeLeft=duration;$('timebar').style.width='100%';locked=false;optionsVisible=false;$('answers').classList.add('intro-hidden');resetHover();updateHUD();
+}
+function startTimer(){clearInterval(timer);if(!duration)return;timeLeft=duration;$('timerChip').textContent=`Waktu: ${timeLeft}`;timer=setInterval(()=>{if(locked||!optionsVisible)return;timeLeft=Math.max(0,timeLeft-1);$('timerChip').textContent=`Waktu: ${timeLeft}`;if(timeLeft===0)missedByRain()},1000)}
 function showToast(title,sub=''){ $('toast').innerHTML=`${esc(title)}${sub?`<small>${esc(sub)}</small>`:''}`;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',1650)}
 function submitAnswer(choice){
- if(locked||!gameStarted)return;locked=true;clearInterval(timer);cancelAnimationFrame(fallRaf);resetHover();
+ if(locked||!gameStarted||!optionsVisible)return;locked=true;clearIntro();clearInterval(timer);cancelAnimationFrame(fallRaf);stopFalling();$('answers').classList.remove('rain-active');resetHover();
  const q=questions[index],correct=choice===q.c;
  if(correct){score+=10;if(mode==='team')teamScores[teams[teamTurn]]=(teamScores[teams[teamTurn]]||0)+10;drops[choice].classList.add('correct','popped');rainbowBurst(drops[choice]);showToast('HEBAT! 🌈','Tetes hujan meletup menjadi pelangi · +10 poin')}
  else{if(choice>=0)drops[choice].classList.add('wrong','popped');lightningEffect(choice<0?'SOAL TERLEWAT!':'JAWABAN SALAH!');showToast(choice<0?'WAKTU HABIS':'BELUM TEPAT',`Jawaban: ${q.a[q.c]}`)}
  results.push({question:q.q,team:mode==='team'?teams[teamTurn]:'Individu',choice:choice<0?'Tidak menjawab':q.a[choice],correct:q.a[q.c],isCorrect:correct});updateHUD();
  setTimeout(()=>{clearEffects();advanceAfterAnswer()},correct?1450:1500);
 }
-function finishGame(){gameStarted=false;clearInterval(timer);cancelAnimationFrame(fallRaf);stopFalling();clearEffects();$('overlay').style.display='flex';let rank=Object.entries(teamScores).sort((a,b)=>b[1]-a[1]);let rankHTML=mode==='team'?`<h3>🏆 Peringkat Regu</h3><div id="resultRows">${rank.map((r,i)=>`${i+1}. ${esc(r[0])} — <b>${r[1]} poin</b>`).join('<br>')}</div>`:'';$('panel').innerHTML=`<div class="eyebrow">RAIN QUIZ · HASIL PERMAINAN</div><h2>Permainan selesai! 🌈</h2><div class="statgrid"><div class="stat"><b>${score}</b><span>SKOR INDIVIDU</span></div><div class="stat"><b>${results.filter(r=>r.isCorrect).length}</b><span>JAWABAN BENAR</span></div><div class="stat"><b>${questions.length}</b><span>JUMLAH SOAL</span></div></div>${rankHTML}<div class="actions"><button id="again">Main Lagi</button><button class="light" id="exportResult">Unduh Hasil CSV</button><button class="light" id="home">Menu Utama</button></div>`;$('again').onclick=()=>beginGame();$('home').onclick=showHome;$('exportResult').onclick=()=>downloadFile('rain-quiz-hasil.csv',toCSV([['Pertanyaan','Peserta/Regu','Pilihan','Kunci','Benar'],...results.map(r=>[r.question,r.team,r.choice,r.correct,r.isCorrect?'Ya':'Tidak'])]))}
+function finishGame(){gameStarted=false;clearIntro();clearInterval(timer);cancelAnimationFrame(fallRaf);stopFalling();clearEffects();$('overlay').style.display='flex';let rank=Object.entries(teamScores).sort((a,b)=>b[1]-a[1]);let rankHTML=mode==='team'?`<h3>🏆 Peringkat Regu</h3><div id="resultRows">${rank.map((r,i)=>`${i+1}. ${esc(r[0])} — <b>${r[1]} poin</b>`).join('<br>')}</div>`:'';$('panel').innerHTML=`<div class="eyebrow">RAIN QUIZ · HASIL PERMAINAN</div><h2>Permainan selesai! 🌈</h2><div class="statgrid"><div class="stat"><b>${score}</b><span>SKOR INDIVIDU</span></div><div class="stat"><b>${results.filter(r=>r.isCorrect).length}</b><span>JAWABAN BENAR</span></div><div class="stat"><b>${questions.length}</b><span>JUMLAH SOAL</span></div></div>${rankHTML}<div class="actions"><button id="again">Main Lagi</button><button class="light" id="exportResult">Unduh Hasil CSV</button><button class="light" id="home">Menu Utama</button></div>`;$('again').onclick=()=>beginGame();$('home').onclick=showHome;$('exportResult').onclick=()=>downloadFile('rain-quiz-hasil.csv',toCSV([['Pertanyaan','Peserta/Regu','Pilihan','Kunci','Benar'],...results.map(r=>[r.question,r.team,r.choice,r.correct,r.isCorrect?'Ya':'Tidak'])]))}
 function mapPoint(x,y){return{x:(1-x)*innerWidth,y:y*innerHeight}}
 function trackingLoop(){
  const now=performance.now();
@@ -187,6 +209,7 @@ function trackingLoop(){
    $('cursor').style.display='block';$('cursor').style.left=p.x+'px';$('cursor').style.top=p.y+'px';
    let hit=-1;
    for(let i=0;i<drops.length;i++){const r=drops[i].getBoundingClientRect();if(p.x>=r.left&&p.x<=r.right&&p.y>=r.top&&p.y<=r.bottom){hit=i;break}}
+   if(!optionsVisible)hit=-1;
    if(hit!==active){resetHover();active=hit;if(hit>=0){drops[hit].classList.add('active');hoverStart=now}}
    if(active>=0&&!locked){const elapsed=now-hoverStart,remain=Math.max(0,800-elapsed);$('dwell').style.display='block';$('dwell').textContent=`Memilih ${'ABCD'[active]} · ${(remain/1000).toFixed(1)} detik`;if(elapsed>=800)submitAnswer(active)}
   }else{$('cursor').style.display='none';resetHover();smoothX=smoothY=null}
@@ -197,9 +220,9 @@ async function enableCamera(){try{
  if(!window.isSecureContext || location.protocol==='file:') throw Error('Kamera tidak dapat digunakan saat file dibuka langsung dari Download. Untuk hand tracking, gim harus dibuka dari alamat HTTPS.');
  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw Error('Browser tidak menyediakan akses kamera. Coba Chrome versi terbaru melalui HTTPS.');
  status('Meminta izin kamera…');stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:320},height:{ideal:240},frameRate:{ideal:30,max:30}},audio:false});$('video').srcObject=stream;await $('video').play();$('video').style.display='block';const vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14');const fs=await vision.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');const model='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';const opts={baseOptions:{modelAssetPath:model,delegate:'GPU'},runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:.45,minHandPresenceConfidence:.45,minTrackingConfidence:.45};try{landmarker=await vision.HandLandmarker.createFromOptions(fs,opts)}catch(gpuError){opts.baseOptions.delegate='CPU';landmarker=await vision.HandLandmarker.createFromOptions(fs,opts)}camOn=true;lastDetectAt=0;smoothX=smoothY=null;trackingLoop();return true}catch(e){$('cameraError').textContent='Kamera belum berhasil diaktifkan: '+e.message;status('Kamera belum siap');return false}}
-function showHome(){$('overlay').style.display='flex';$('panel').innerHTML=`<div class="panelhead"><div><div class="eyebrow">PAKWAR GAME ZONE PRESENTS</div><h2>🌧️ RAIN QUIZ · LISTRIK STATIS KELAS IX</h2><p>Belajar jadi lebih seru. Arahkan telunjuk ke tetes hujan untuk memilih jawaban tanpa menyentuh layar.</p></div></div><div class="note"><b>Mode bermain:</b> hand tracking menggunakan kamera, atau mode mouse/sentuh untuk perangkat tanpa kamera. Bank soal tersimpan pada browser yang digunakan. Mode sentuh/mouse dapat digunakan tanpa kamera. Kamera memerlukan halaman HTTPS dan izin Android.</div><div class="formgrid"><div class="field"><label>Mode permainan</label><select id="modeSelect"><option value="solo">Individu / bergantian</option><option value="team">Antarregu</option></select></div><div class="field"><label>Waktu menjawab</label><select id="durationSelect"><option value="10">10 detik</option><option value="15">15 detik</option><option value="20" selected>20 detik</option><option value="30">30 detik</option><option value="0">Tanpa batas waktu</option></select></div></div><div class="field"><label>Nama regu (pisahkan dengan koma)</label><input id="teamNames" value="Regu A, Regu B, Regu C, Regu D"></div><div class="actions"><button id="playCamera">▶ Main + Aktifkan Kamera</button><button class="gold" id="playMouse">Main Mode Mouse / Sentuh</button><button class="light" id="openBank">📚 Bank Soal</button><button class="light" id="howTo">Petunjuk</button></div><p id="cameraError" style="color:#b13d49;font-size:13px"></p><p class="small">Paket uji coba: Listrik Statis IPA Kelas IX. Materi dikembangkan dari artikel Ruangguru tentang listrik statis dan fenomena petir serta rujukan buku IPA kelas IX.</p>`;$('playCamera').onclick=async()=>{if(await enableCamera()){readSettings();beginGame()}};$('playMouse').onclick=()=>{readSettings();beginGame()};$('openBank').onclick=showBank;$('howTo').onclick=showHelp}
-function readSettings(){mode=$('modeSelect').value;duration=Number($('durationSelect').value);teams=$('teamNames').value.split(',').map(x=>x.trim()).filter(Boolean);if(!teams.length)teams=['Regu A','Regu B'];}
-function showHelp(){$('panel').innerHTML=`<div class="eyebrow">PANDUAN BERMAIN</div><h2>Cara Bermain RAIN QUIZ</h2><ol><li>Pilih mode individu atau antarregu.</li><li>Aktifkan kamera jika ingin bermain tanpa menyentuh layar.</li><li>Arahkan ujung telunjuk ke salah satu tetes hujan.</li><li>Tahan kursor selama satu detik hingga jawaban dipilih. Tetes hujan terus bergerak turun.</li><li>Jawaban benar mendapat 10 poin dan letupan pelangi. Jawaban salah atau soal terlewat memunculkan petir.</li></ol><div class="note">Jika hand tracking tidak tersedia, gunakan mode mouse/sentuh. Jika file dibuka langsung dari Download, gunakan mode sentuh/mouse. Kamera hanya dapat diaktifkan dari halaman HTTPS yang memberi izin kamera. Untuk Blogger, iframe harus diberi izin kamera.</div><div class="actions"><button id="back">Kembali</button></div>`;$('back').onclick=showHome}
+function showHome(){$('overlay').style.display='flex';$('panel').innerHTML=`<div class="panelhead"><div><div class="eyebrow">PAKWAR GAME ZONE PRESENTS</div><h2>🌧️ RAIN QUIZ · LISTRIK STATIS KELAS IX</h2><p>Belajar jadi lebih seru. Arahkan telunjuk ke tetes hujan untuk memilih jawaban tanpa menyentuh layar.</p></div></div><div class="note"><b>Mode bermain:</b> hand tracking menggunakan kamera, atau mode mouse/sentuh untuk perangkat tanpa kamera. Bank soal tersimpan pada browser yang digunakan. Mode sentuh/mouse dapat digunakan tanpa kamera. Kamera memerlukan halaman HTTPS dan izin Android.</div><div class="formgrid"><div class="field"><label>Mode permainan</label><select id="modeSelect"><option value="solo">Individu / bergantian</option><option value="team">Antarregu</option></select></div><div class="field"><label>Waktu membaca soal sebelum hujan jawaban</label><select id="introDurationSelect"><option value="10">10 detik</option><option value="15" selected>15 detik</option><option value="20">20 detik</option><option value="25">25 detik</option><option value="30">30 detik</option></select></div><div class="field"><label>Waktu menjawab</label><select id="durationSelect"><option value="10">10 detik</option><option value="15">15 detik</option><option value="20" selected>20 detik</option><option value="25">25 detik</option><option value="30">30 detik</option><option value="0">Tanpa batas waktu</option></select></div></div><div class="field"><label>Nama regu (pisahkan dengan koma)</label><input id="teamNames" value="Regu A, Regu B, Regu C, Regu D"></div><div class="actions"><button id="playCamera">▶ Main + Aktifkan Kamera</button><button class="gold" id="playMouse">Main Mode Mouse / Sentuh</button><button class="light" id="openBank">📚 Bank Soal</button><button class="light" id="howTo">Petunjuk</button></div><p id="cameraError" style="color:#b13d49;font-size:13px"></p><p class="small">Paket uji coba: Listrik Statis IPA Kelas IX. Materi dikembangkan dari artikel Ruangguru tentang listrik statis dan fenomena petir serta rujukan buku IPA kelas IX.</p>`;$('playCamera').onclick=async()=>{if(await enableCamera()){readSettings();beginGame()}};$('playMouse').onclick=()=>{readSettings();beginGame()};$('openBank').onclick=showBank;$('howTo').onclick=showHelp}
+function readSettings(){mode=$('modeSelect').value;introDuration=Number($('introDurationSelect').value)||15;duration=Number($('durationSelect').value);teams=$('teamNames').value.split(',').map(x=>x.trim()).filter(Boolean);if(!teams.length)teams=['Regu A','Regu B'];}
+function showHelp(){$('panel').innerHTML=`<div class="eyebrow">PANDUAN BERMAIN</div><h2>Cara Bermain RAIN QUIZ</h2><ol><li>Pilih mode individu atau antarregu.</li><li>Aktifkan kamera jika ingin bermain tanpa menyentuh layar.</li><li>Tunggu waktu membaca soal selesai; pilihan turun bersama rintik hujan sesuai durasi yang dipilih.</li><li>Arahkan ujung telunjuk ke salah satu tetes hujan.</li><li>Tahan kursor selama satu detik hingga jawaban dipilih. Tetes jawaban bergerak perlahan dari bagian atas ke bawah area jawaban, tetap terlihat selama waktu menjawab, lalu berhenti saat waktu habis.</li><li>Jawaban benar mendapat 10 poin dan letupan pelangi. Jawaban salah atau soal terlewat memunculkan petir.</li></ol><div class="note">Jika hand tracking tidak tersedia, gunakan mode mouse/sentuh. Jika file dibuka langsung dari Download, gunakan mode sentuh/mouse. Kamera hanya dapat diaktifkan dari halaman HTTPS yang memberi izin kamera. Untuk Blogger, iframe harus diberi izin kamera.</div><div class="actions"><button id="back">Kembali</button></div>`;$('back').onclick=showHome}
 function showBank(){$('panel').innerHTML=`<div class="panelhead"><div><div class="eyebrow">PENGELOLAAN KONTEN</div><h2>📚 Bank Soal</h2><p>Tambah atau ubah soal tanpa mengedit kode program.</p></div><button class="light" id="backHome">← Kembali</button></div><div class="note"><b>Format kolom:</b> Kategori | Pertanyaan | Jawaban A | Jawaban B | Jawaban C | Jawaban D | Kunci (A/B/C/D). Impor .CSV, .TXT, atau .XLSX.</div><div class="field"><label>Data soal</label><textarea id="bankText" spellcheck="false"></textarea></div><div class="actions"><button id="saveBank">Simpan Bank Soal</button><button class="light" id="downloadBank">Ekspor CSV</button><label class="filelabel">📂 Impor CSV / Excel <input id="importFile" type="file" accept=".csv,.txt,.xlsx,.xls" hidden></label><button class="light" id="resetBank">Pulihkan Contoh</button></div><p class="small" id="bankInfo">Jumlah soal: ${questions.length}. Paket awal: Listrik Statis IPA Kelas IX. Perubahan disimpan di browser ini.</p>`;$('backHome').onclick=showHome;$('bankText').value=questions.map(q=>[q.category,q.q,...q.a,'ABCD'[q.c]].map(csvCell).join(',')).join('\n');$('saveBank').onclick=saveBank;$('downloadBank').onclick=()=>downloadFile('bank-soal-rain-quiz.csv',toCSV([['Kategori','Pertanyaan','Jawaban A','Jawaban B','Jawaban C','Jawaban D','Kunci'],...questions.map(q=>[q.category,q.q,...q.a,'ABCD'[q.c]])]));$('resetBank').onclick=()=>{questions=cloneData(DEFAULT_QUESTIONS);persistQuestions();showBank()};$('importFile').onchange=importBank}
 function csvCell(v){let s=String(v??'');return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}
 function toCSV(rows){return '\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\r\n')}
@@ -209,7 +232,7 @@ async function importBank(e){let f=e.target.files[0];if(!f)return;try{let rows;i
 function saveBank(){try{let rows=parseDelimited($('bankText').value),parsed=rows.filter(r=>r.length>=7).map(r=>({category:String(r[0]||'Umum'),q:String(r[1]||''),a:r.slice(2,6).map(String),c:'ABCD'.indexOf(String(r[6]).trim().toUpperCase())}));if(!parsed.length||parsed.some(q=>!q.q||q.a.some(a=>!a)||q.c<0))throw Error('Pastikan setiap baris berisi 7 kolom dan kunci A/B/C/D.');questions=parsed;persistQuestions();$('bankInfo').textContent=`Tersimpan ${questions.length} soal pada browser ini.`;alert('Bank soal berhasil disimpan.')}catch(e){alert(e.message)}}
 $('teacherBtn').onclick=()=>{if(gameStarted){clearInterval(timer);cancelAnimationFrame(fallRaf);gameStarted=false}showBank()};$('fullBtn').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};
 drops.forEach((d,i)=>d.addEventListener('click',()=>{if(gameStarted&&!camOn)submitAnswer(i)}));
-window.addEventListener('beforeunload',()=>{cancelAnimationFrame(raf);clearInterval(timer);stream?.getTracks().forEach(t=>t.stop())});
+window.addEventListener('beforeunload',()=>{cancelAnimationFrame(raf);clearInterval(timer);clearIntro();stream?.getTracks().forEach(t=>t.stop())});
 showHome();
 </script>
 </body></html>
